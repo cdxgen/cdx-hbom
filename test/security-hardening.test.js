@@ -32,8 +32,14 @@ test("runCommand retries with sudo only for commands that explicitly opt in and 
   const sudoPath = join(binDir, "sudo");
   const originalPath = process.env.PATH;
   const trace = createCollectorTrace();
+  const getuidDescriptor = Object.getOwnPropertyDescriptor(process, "getuid");
 
   try {
+    // Root never uses sudo, so the retry needs a non-root user ID.
+    Object.defineProperty(process, "getuid", {
+      configurable: true,
+      value: () => 1000,
+    });
     mkdirSync(binDir, { recursive: true });
     writeFileSync(
       sudoPath,
@@ -76,6 +82,7 @@ test("runCommand retries with sudo only for commands that explicitly opt in and 
       true,
     );
   } finally {
+    Object.defineProperty(process, "getuid", getuidDescriptor);
     process.env.PATH = originalPath;
     rmSync(sandbox, { force: true, recursive: true });
   }

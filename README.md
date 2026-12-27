@@ -40,7 +40,7 @@ Common options:
 - `--arch <value>` override architecture detection
 - `--sensitive` include raw identifiers instead of redacted defaults
 - `--no-command-enrichment` disable optional command-based enrichment (Linux commands; on macOS the per-interface `ifconfig` and `pmset` calls are skipped; on Windows only the `windows-cim-platform` batch runs)
-- `--privileged` collect sources that need elevated rights. On Linux this enables privileged enrichment and explicit non-interactive `sudo -n` retries for documented permission-sensitive commands that opt in (currently `drm_info`). On Windows it adds the `windows-cim-privileged` batch (TPM, BitLocker, storage reliability counters, `Confirm-SecureBootUEFI`), which only administrators can read; cdx-hbom never elevates itself, so run it from an elevated session to get that data and expect `permission-denied` diagnostics otherwise
+- `--privileged` collect sources that need elevated rights. On Linux this enables privileged enrichment and explicit non-interactive `sudo -n` retries for documented permission-sensitive commands that opt in (currently `drm_info`). With a [command allowlist](#command-allowlist), `sudo` and the command it runs must both be listed. On Windows it adds the `windows-cim-privileged` batch (TPM, BitLocker, storage reliability counters, `Confirm-SecureBootUEFI`), which only administrators can read; cdx-hbom never elevates itself, so run it from an elevated session to get that data and expect `permission-denied` diagnostics otherwise
 - `--plist-enrichment` enable additional Darwin plist-based enrichment
 - `--strict` fail instead of returning partial results when enrichment fails
 - `--spec-version <value>` CycloneDX version to emit: `1.7` (default) or `2.0`. The 2.0 output is described in [CycloneDX 2.0 output](#cyclonedx-20-output)
@@ -194,6 +194,32 @@ The field-by-field table is in
 ## Native enrichment currently covered
 
 `cdx-hbom` uses a fixed command registry and array-based process spawning, but upstream wrappers and integrators are responsible for any stricter command allowlisting, `PATH` hardening, or execution policy controls around the collector process.
+
+### Command allowlist
+
+Set `CDX_HBOM_ALLOWED_COMMANDS`, or `CDXGEN_ALLOWED_COMMANDS`, to a
+comma-separated list of command names or exact paths to limit what `cdx-hbom`
+may run. `CDX_HBOM_ALLOWED_COMMANDS` takes precedence when it is set. Library
+callers can pass `allowedCommands`, and a non-empty array replaces both
+variables. Without any of them, or with an empty variable, nothing is
+restricted.
+
+On Linux, `--privileged` as a non-root user starts `dmidecode`, and retries
+`drm_info`, through `sudo -n`. Both `sudo` and the command itself must then be
+listed, for example `CDX_HBOM_ALLOWED_COMMANDS=lscpu,sudo,dmidecode`. List
+`sudo` by name, because that is how it is started. When the list does not allow
+`sudo`:
+
+- `dmidecode` is not run, not even without `sudo`. The BOM carries a
+  `command-error` diagnostic that reads
+  `Command blocked by allowlist: sudo`, and `--strict` fails with it.
+- `drm_info` still runs without `sudo`. If that fails with permission denied,
+  there is no retry and that failure is reported. The trace records the refused
+  `sudo` command line as `blocked`.
+
+As root no `sudo` is involved, so only the command itself is needed. A dry run
+makes the same allowlist decisions as a real run, but never reaches the `sudo`
+retry, which depends on the result of the first attempt.
 
 ### Dry-run and trace support
 

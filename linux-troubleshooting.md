@@ -113,6 +113,12 @@ Using `--privileged` helps with diagnostics such as:
 - `permission-denied`
 - optional privileged enrichment that needs root or passwordless sudo
 
+If you limit commands with `CDX_HBOM_ALLOWED_COMMANDS` or
+`CDXGEN_ALLOWED_COMMANDS`, a non-root `--privileged` run needs `sudo` in the
+list as well as `dmidecode` and `drm_info`. A diagnostic that reads
+`Command blocked by allowlist` names the entry to add. See
+[Command allowlist](README.md#command-allowlist).
+
 ## When you want a quieter run without extra packages
 
 If you do not want command-based enrichment at all, disable it:

@@ -133,6 +133,7 @@ Trust boundary 4: published package / CI/CD pipeline ←→ registries and relea
 - privileged enrichment is off by default
 - Linux privileged mode is explicit through `--privileged` / `includePrivilegedEnrichment: true`
 - non-interactive `sudo -n` retry is explicitly opt-in per command and limited to documented permission-sensitive commands instead of every optional command
+- a configured command allowlist (`CDX_HBOM_ALLOWED_COMMANDS`, `CDXGEN_ALLOWED_COMMANDS` or `allowedCommands`) must allow both `sudo` and the command it runs; `safeSpawnSync()` enforces this and refuses any `sudo` command line other than `sudo -n <command>` while a list is set
 - the command plan exposes which commands are expected and which ones may need privilege, including template entries that expand to concrete per-device or per-interface arguments during live collection
 - failures in privileged enrichment can be isolated through `allowPartial`
 - the CLI and BOM can surface install and privilege diagnostics without corrupting JSON output

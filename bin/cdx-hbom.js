@@ -24,13 +24,18 @@ Options:
   --privileged                 Collect sources that need elevated rights: on Linux, sudo -n retries for
                                documented permission-sensitive commands; on Windows, the admin-only CIM
                                classes (TPM, BitLocker, storage reliability, Secure Boot cmdlet). Never
-                               elevates by itself; run elevated to get the data
+                               elevates by itself; run elevated to get the data. With a command
+                               allowlist, sudo and the command it runs must both be listed
   --plist-enrichment           Enable plist enrichment (Darwin)
   --strict                     Fail on partial collection errors
   --spec-version <value>       CycloneDX version to emit: 1.7 (default) or 2.0
   --timeout <ms>               Command timeout in milliseconds
   --version                    Print version
   --help                       Print this help
+
+Environment:
+  CDX_HBOM_ALLOWED_COMMANDS    Comma-separated command names or exact paths that may run. Falls back
+                               to CDXGEN_ALLOWED_COMMANDS. Unset or empty means no restriction
 
 Examples:
   cdx-hbom --pretty
