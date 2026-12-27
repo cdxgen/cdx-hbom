@@ -191,14 +191,4 @@ export const DARWIN_ARM64_COMMANDS = Object.freeze([
     phase: "planned-enrichment",
     sensitiveFields: ["ether"],
   }),
-  Object.freeze({
-    id: "os-version",
-    category: "metadata",
-    command: "/usr/bin/sw_vers",
-    args: [],
-    parser: "sw-vers-text",
-    purpose:
-      "Planned metadata enrichment for Darwin version and build context.",
-    phase: "planned-enrichment",
-  }),
 ]);
