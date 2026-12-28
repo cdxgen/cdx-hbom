@@ -270,7 +270,8 @@ export function safeReadlinkSync(linkPath, options = {}) {
  * behind `cdxgen`'s `safeSpawnSync`, adapted for `cdx-hbom`:
  *
  * - default timeout and maxBuffer
- * - opt-in command allowlist via `CDX_HBOM_ALLOWED_COMMANDS`
+ * - opt-in command allowlist via `CDX_HBOM_ALLOWED_COMMANDS`, which for
+ *   `sudo -n <command>` must allow both `sudo` and `<command>`
  * - executed-command tracking via `commandsExecuted`
  * - shell execution disabled by default
  * - Windows shell hijack guard when `shell: true`
@@ -292,8 +293,11 @@ export function safeReadlinkSync(linkPath, options = {}) {
  * }} Spawn result object.
  */
 export function safeSpawnSync(command, args = [], options = {}) {
-  const allowedCommands = normalizeAllowedCommands(options.allowedCommands);
-  const commandName = getCommandBasename(command);
+  const blockedCommand = findBlockedCommand(
+    command,
+    args,
+    options.allowedCommands,
+  );
   const traceActivity = {
     ...options.traceActivity,
     args: [...args],
@@ -305,8 +309,9 @@ export function safeSpawnSync(command, args = [], options = {}) {
         : formatCommandTarget(command, args),
   };
 
-  if (allowedCommands && !isCommandAllowed(allowedCommands, command, commandName)) {
-    const error = new Error(`Command blocked by allowlist: ${command}`);
+  if (blockedCommand !== undefined) {
+    const error = new Error(`Command blocked by allowlist: ${blockedCommand}`);
+    error.blockedByAllowlist = true;
     recordCollectorTrace(options.trace, {
       ...traceActivity,
       reason: error.message,
@@ -317,8 +322,8 @@ export function safeSpawnSync(command, args = [], options = {}) {
       stdout: options.encoding === "buffer" ? Buffer.alloc(0) : "",
       stderr:
         options.encoding === "buffer"
-          ? Buffer.from("Command blocked by allowlist")
-          : "Command blocked by allowlist",
+          ? Buffer.from(error.message)
+          : error.message,
       error,
     };
   }
@@ -388,6 +393,39 @@ export function safeSpawnSync(command, args = [], options = {}) {
     status: result.error || result.status !== 0 ? "failed" : "completed",
   });
   return result;
+}
+
+/**
+ * Name the command the allowlist refuses in a command line.
+ *
+ * `sudo -n <command>` runs only when the allowlist has both `sudo` and
+ * `<command>`. Any other `sudo` command line is refused while an allowlist is
+ * set, because the command it would run cannot be checked.
+ *
+ * @param {string} command Executable path or name.
+ * @param {string[]} [args=[]] Command arguments.
+ * @param {string[] | undefined} [allowedCommands] Explicit allowlist.
+ * @returns {string | undefined} Refused command, or undefined when allowed.
+ */
+export function findBlockedCommand(command, args = [], allowedCommands = undefined) {
+  const allowlist = normalizeAllowedCommands(allowedCommands);
+  if (!allowlist) {
+    return undefined;
+  }
+  const commandName = getCommandBasename(command);
+  if (!isCommandAllowed(allowlist, command, commandName)) {
+    return command;
+  }
+  if (commandName !== "sudo") {
+    return undefined;
+  }
+  const target = args[0] === "-n" ? args[1] : undefined;
+  if (typeof target !== "string" || target.startsWith("-")) {
+    return command;
+  }
+  return isCommandAllowed(allowlist, target, getCommandBasename(target))
+    ? undefined
+    : target;
 }
 
 /**

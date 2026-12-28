@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import process from "node:process";
 
-import { safeSpawnSync } from "./safe.js";
+import { findBlockedCommand, safeSpawnSync } from "./safe.js";
 import { recordCollectorTrace } from "./trace.js";
 
 // Windows 11 ships its own sudo.exe, so the Linux `sudo -n` elevation paths must
@@ -50,8 +50,15 @@ export async function runCommand(spec, options = {}) {
     shouldRetryWithSudo(spec, options, result, attemptedWithSudo) &&
     process.getuid?.() !== 0
   ) {
-    recordSudoRetry(spec, options, result);
-    result = executeCommand(spec, options, timeoutMs, true);
+    if (
+      findBlockedCommand("sudo", buildSudoArgs(spec), options.allowedCommands)
+    ) {
+      // The call only traces the refusal. The first failure stays the result.
+      executeCommand(spec, options, timeoutMs, true);
+    } else {
+      recordSudoRetry(spec, options, result);
+      result = executeCommand(spec, options, timeoutMs, true);
+    }
   }
 
   const stdout = String(result.stdout ?? "").trim();
@@ -70,11 +77,9 @@ export async function runCommand(spec, options = {}) {
 
 function executeCommand(spec, options, timeoutMs, useSudo) {
   const command = useSudo ? "sudo" : spec.command;
-  const args = useSudo ? ["-n", spec.command, ...spec.args] : spec.args;
+  const args = useSudo ? buildSudoArgs(spec) : spec.args;
   return safeSpawnSync(command, args, {
-    allowedCommands: useSudo
-      ? [...new Set([...(options.allowedCommands ?? []), "sudo"])]
-      : options.allowedCommands,
+    allowedCommands: options.allowedCommands,
     dryRun: options.dryRun,
     encoding: "utf8",
     maxBuffer: 10 * 1024 * 1024,
@@ -94,6 +99,10 @@ function executeCommand(spec, options, timeoutMs, useSudo) {
     },
     timeout: timeoutMs,
   });
+}
+
+function buildSudoArgs(spec) {
+  return ["-n", spec.command, ...spec.args];
 }
 
 /**
@@ -180,7 +189,7 @@ function recordSudoRetry(spec, options, result) {
     privileged: true,
     reason,
     retryCommand: "sudo",
-    retryArgs: ["-n", spec.command, ...spec.args],
+    retryArgs: buildSudoArgs(spec),
     status: "scheduled",
     target: formatSpecTarget(spec),
   });
@@ -242,9 +251,11 @@ function createCommandFailure(spec, result, options) {
   error.stderr = stderr || undefined;
   error.stdout = stdout || undefined;
   error.issue = errorType;
-  error.installHint = getInstallHint(spec.command);
+  // Neither installing nor elevating lifts an allowlist refusal.
+  const blocked = result.error?.blockedByAllowlist === true;
+  error.installHint = blocked ? undefined : getInstallHint(spec.command);
   error.privilegeHint =
-    privilegeMode === "none" ? undefined : getPrivilegeHint();
+    privilegeMode === "none" || blocked ? undefined : getPrivilegeHint();
   error.suppressedDiagnostic =
     errorType === "dry-run" ||
     shouldSuppressCommandDiagnostic(spec, errorType, issueSummary);
