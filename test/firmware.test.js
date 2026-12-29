@@ -572,6 +572,40 @@ test("HSI attributes from an AMD host are recorded", () => {
   assert.ok(!failed.includes("org.fwupd.hsi.Amd.SpiWriteProtection"));
 });
 
+test("HSI attributes of a recorded Intel host match fwupd", () => {
+  // Written by fwupd 2.0.20 from the ThinkPad P1 recording that fwupd ships
+  // for its own tests, which is why it has a HostEmulation attribute.
+  const { value, values } = build({
+    hsi: parseFwupdSecurityJson(fixture("fwupd-security-intel-p1.json")),
+  });
+  // The string that fwupd itself gave for this recording.
+  assert.equal(value("hsiId"), "HSI:2!");
+  const attributes = values("hsiAttribute").map((entry) => JSON.parse(entry));
+  assert.equal(attributes.length, 31);
+  assert.deepEqual(
+    attributes.find((entry) => entry.id === "org.fwupd.hsi.IntelBootguard.Acm"),
+    {
+      id: "org.fwupd.hsi.IntelBootguard.Acm",
+      result: "valid",
+      success: true,
+      level: 2,
+    },
+  );
+  assert.equal(
+    value("hsiFailedAttributes"),
+    [
+      "HostEmulation",
+      "Cet.Enabled",
+      "PrebootDma",
+      "SuspendToIdle",
+      "SuspendToRam",
+      "EncryptedRam",
+    ]
+      .map((name) => `org.fwupd.hsi.${name}`)
+      .join(", "),
+  );
+});
+
 test("HSI attributes from an Intel host with the older key are recorded", () => {
   const { value, values } = build({
     hsi: parseFwupdSecurityJson(fixture("fwupd-security-intel.json")),
