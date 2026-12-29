@@ -1,0 +1,50 @@
+{
+  "Devices": [
+    {
+      "Name": "Example NVMe SSD",
+      "Guid": ["c9763e01-60ae-5409-9da3-d82ad8df4962"],
+      "Serial": "SERIALEXAMPLE01",
+      "Plugin": "nvme",
+      "Protocols": ["org.nvmexpress"],
+      "Flags": ["internal", "updatable"],
+      "Vendor": "Example",
+      "Version": "P9CR413",
+      "VersionFormat": "plain"
+    },
+    {
+      "Name": "TPM",
+      "Guid": ["ff71992e-52f7-5eea-94ef-883e56e034c6"],
+      "Plugin": "tpm",
+      "Flags": ["internal"],
+      "Vendor": "Example",
+      "Version": "6.3.1.615",
+      "VersionFormat": "quad"
+    },
+    {
+      "Name": "UEFI Device Firmware",
+      "Guid": ["2B7F1C5E-0A3D-4C8E-9F21-7D6E5B4A3C2D"],
+      "Plugin": "uefi_capsule",
+      "Flags": ["internal", "updatable"],
+      "Version": "7",
+      "VersionFormat": "number",
+      "VersionRaw": 7,
+      "UpdateState": 2
+    },
+    {
+      "Name": "System Firmware",
+      "Guid": ["52BBF6BF-735D-4281-83ED-9F6848060100"],
+      "Summary": "UEFI System Resource Table device (Updated via capsule-on-disk)",
+      "Plugin": "uefi_capsule",
+      "Protocols": ["org.uefi.capsule"],
+      "Flags": ["internal", "updatable", "require-ac", "needs-reboot"],
+      "Vendor": "Example",
+      "Version": "29",
+      "VersionLowest": "28",
+      "VersionFormat": "number",
+      "VersionRaw": 29,
+      "VersionLowestRaw": 28,
+      "Icons": ["computer"],
+      "UpdateState": 2
+    }
+  ]
+}

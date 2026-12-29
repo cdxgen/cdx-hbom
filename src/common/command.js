@@ -390,6 +390,7 @@ export function getInstallHint(command) {
       "Command not found: install the Linux package providing drm_info (commonly `drm-info`).",
     "edid-decode":
       "Command not found: install the Linux package providing edid-decode (commonly `edid-decode`).",
+    efibootmgr: "Command not found: install `efibootmgr`.",
     fwupdmgr:
       "Command not found: install the Linux package providing fwupdmgr (commonly `fwupd`).",
     lshw: "Command not found: install `lshw`.",

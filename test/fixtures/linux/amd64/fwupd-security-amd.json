@@ -1,0 +1,345 @@
+{
+  "SecurityAttributes": [
+    {
+      "AppstreamId": "org.fwupd.hsi.Cet.Active",
+      "HsiResult": "supported",
+      "HsiResultSuccess": "supported",
+      "Name": "CET OS Support",
+      "Summary": "Control-flow Enforcement Technology",
+      "Plugin": "cpu",
+      "Flags": [
+        "success",
+        "runtime-issue"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Fwupd.Plugins",
+      "HsiResult": "not-tainted",
+      "HsiResultSuccess": "not-tainted",
+      "Name": "fwupd plugins",
+      "Summary": "Firmware Updater Verification",
+      "Plugin": "core",
+      "Flags": [
+        "success",
+        "runtime-issue"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Kernel.Lockdown",
+      "HsiResult": "not-enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "Linux kernel lockdown",
+      "Summary": "Linux Kernel Lockdown",
+      "Plugin": "linux_lockdown",
+      "Flags": [
+        "runtime-issue",
+        "action-config-os"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Kernel.Swap",
+      "HsiResult": "not-valid",
+      "HsiResultSuccess": "encrypted",
+      "Name": "Linux swap",
+      "Summary": "Linux Swap",
+      "Plugin": "linux_swap",
+      "Flags": [
+        "runtime-issue"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Kernel.Tainted",
+      "HsiResult": "tainted",
+      "HsiResultSuccess": "not-tainted",
+      "Name": "Linux kernel",
+      "Summary": "Linux Kernel Verification",
+      "Plugin": "linux_tainted",
+      "Flags": [
+        "runtime-issue",
+        "action-config-os"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Uefi.Db",
+      "HsiResult": "not-valid",
+      "HsiResultSuccess": "valid",
+      "Name": "UEFI db",
+      "Summary": "UEFI db",
+      "Plugin": "uefi_db",
+      "Flags": [
+        "runtime-issue",
+        "action-config-fw"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Uefi.SecureBoot",
+      "HsiResult": "not-enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "UEFI secure boot",
+      "Summary": "UEFI Secure Boot",
+      "Plugin": "uefi_capsule",
+      "Flags": [
+        "runtime-issue",
+        "action-config-fw"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Amd.SmmLocked",
+      "HsiLevel": 1,
+      "HsiResult": "locked",
+      "HsiResultSuccess": "locked",
+      "Name": "SMM locked down",
+      "Summary": "System Management Mode",
+      "Plugin": "msr",
+      "Version": "2.0.2",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Bios.CapsuleUpdates",
+      "HsiLevel": 1,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "BIOS firmware updates",
+      "Summary": "BIOS Firmware Updates",
+      "Plugin": "uefi_esrt",
+      "Version": "1.9.6",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.PlatformFused",
+      "HsiLevel": 1,
+      "HsiResult": "locked",
+      "HsiResultSuccess": "locked",
+      "Name": "Fused platform",
+      "Summary": "Fused Platform",
+      "Plugin": "pci_psp",
+      "Version": "1.8.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.SupportedCpu",
+      "HsiLevel": 1,
+      "HsiResult": "valid",
+      "HsiResultSuccess": "valid",
+      "Name": "Supported CPU",
+      "Summary": "Processor Security Checks",
+      "Plugin": "core",
+      "Version": "1.8.0",
+      "Flags": [
+        "success",
+        "action-contact-oem"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Tpm.EmptyPcr",
+      "HsiLevel": 1,
+      "HsiResult": "valid",
+      "HsiResultSuccess": "valid",
+      "Name": "TPM empty PCRs",
+      "Summary": "TPM Platform Configuration",
+      "Plugin": "tpm",
+      "Version": "1.7.2",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Tpm.Version20",
+      "HsiLevel": 1,
+      "HsiResult": "found",
+      "HsiResultSuccess": "found",
+      "Name": "TPM v2.0",
+      "Summary": "TPM v2.0",
+      "Plugin": "tpm",
+      "Version": "1.5.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Uefi.BootserviceVars",
+      "HsiLevel": 1,
+      "HsiResult": "locked",
+      "HsiResultSuccess": "locked",
+      "Name": "UEFI bootservice variables",
+      "Summary": "UEFI Bootservice Variables",
+      "Plugin": "uefi_capsule",
+      "Version": "1.9.3",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Uefi.Pk",
+      "HsiLevel": 1,
+      "HsiResult": "valid",
+      "HsiResultSuccess": "valid",
+      "Name": "UEFI platform key",
+      "Summary": "UEFI Platform Key",
+      "Plugin": "uefi_pk",
+      "Version": "1.5.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Amd.SpiWriteProtection",
+      "HsiLevel": 2,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "SPI write protection",
+      "Summary": "AMD Firmware Write Protection",
+      "Plugin": "pci_psp",
+      "Version": "1.8.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Iommu",
+      "HsiLevel": 2,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "IOMMU",
+      "Summary": "IOMMU Protection",
+      "Plugin": "iommu",
+      "Version": "1.5.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.PlatformDebugLocked",
+      "HsiLevel": 2,
+      "HsiResult": "locked",
+      "HsiResultSuccess": "locked",
+      "Name": "Platform debugging",
+      "Summary": "Platform Debugging",
+      "Plugin": "pci_psp",
+      "Version": "1.8.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Tpm.ReconstructionPcr0",
+      "HsiLevel": 2,
+      "HsiResult": "valid",
+      "HsiResultSuccess": "valid",
+      "Name": "TPM PCR0 reconstruction",
+      "Summary": "TPM Reconstruction",
+      "Plugin": "tpm",
+      "Version": "1.5.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Cet.Enabled",
+      "HsiLevel": 3,
+      "HsiResult": "supported",
+      "HsiResultSuccess": "supported",
+      "Name": "CET Platform",
+      "Summary": "Control-flow Enforcement Technology",
+      "Plugin": "cpu",
+      "Version": "2.0.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.PrebootDma",
+      "HsiLevel": 3,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "Pre-boot DMA protection",
+      "Summary": "Pre-boot DMA Protection",
+      "Plugin": "acpi_ivrs",
+      "Version": "1.8.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.SuspendToIdle",
+      "HsiLevel": 3,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "Suspend-to-idle",
+      "Summary": "Suspend To Idle",
+      "Plugin": "acpi_facp",
+      "Version": "1.5.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.SuspendToRam",
+      "HsiLevel": 3,
+      "HsiResult": "not-enabled",
+      "HsiResultSuccess": "not-enabled",
+      "Name": "Suspend-to-ram",
+      "Summary": "Suspend To RAM",
+      "Plugin": "linux_sleep",
+      "Version": "1.5.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Amd.SpiReplayProtection",
+      "HsiLevel": 3,
+      "HsiResult": "not-supported",
+      "HsiResultSuccess": "enabled",
+      "Name": "SPI replay protection",
+      "Summary": "AMD Firmware Replay Protection",
+      "Plugin": "pci_psp",
+      "Version": "1.8.0"
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Amd.RollbackProtection",
+      "HsiLevel": 4,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "Processor rollback protection",
+      "Summary": "AMD Secure Processor Rollback Protection",
+      "Plugin": "pci_psp",
+      "Version": "1.8.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Smap",
+      "HsiLevel": 4,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "SMAP",
+      "Summary": "Supervisor Mode Access Prevention",
+      "Plugin": "cpu",
+      "Version": "2.0.0",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.EncryptedRam",
+      "HsiLevel": 4,
+      "HsiResult": "not-supported",
+      "HsiResultSuccess": "encrypted",
+      "Name": "Encrypted RAM",
+      "Summary": "Encrypted RAM",
+      "Plugin": "pci_psp",
+      "Version": "1.5.0",
+      "Flags": [
+        "action-config-fw"
+      ]
+    }
+  ]
+}

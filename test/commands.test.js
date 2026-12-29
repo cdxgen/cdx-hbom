@@ -58,6 +58,8 @@ test("getCommandPlan rejects unsupported targets", () => {
   assert.ok(linuxAmd64Plan.some((spec) => spec.id === "drm-info-json"));
   assert.ok(linuxAmd64Plan.some((spec) => spec.id === "upower-dump"));
   assert.ok(linuxArm64Plan.some((spec) => spec.id === "fwupdmgr-devices-json"));
+  assert.ok(linuxArm64Plan.some((spec) => spec.id === "fwupdmgr-security-json"));
+  assert.ok(linuxAmd64Plan.some((spec) => spec.id === "efibootmgr-verbose"));
   assert.ok(linuxArm64Plan.some((spec) => spec.id === "boltctl-list-all"));
   assert.ok(linuxArm64Plan.some((spec) => spec.id === "mmcli-list-json"));
   assert.ok(linuxAmd64Plan.some((spec) => spec.id === "ethtool-driver-info"));

@@ -163,6 +163,29 @@ export const LINUX_COMMON_COMMANDS = Object.freeze([
     sensitiveFields: ["Serial", "InstanceIds"],
   }),
   Object.freeze({
+    id: "fwupdmgr-security-json",
+    category: "platform",
+    command: "fwupdmgr",
+    // Releases without JSON support for this subcommand would go on to offer
+    // or start the upload of a report. The last flag rules that out.
+    args: ["security", "--json", "--no-unreported-check"],
+    parser: "fwupdmgr-security-json",
+    purpose:
+      "Collect the fwupd Host Security ID (HSI) attributes when available.",
+    phase: "collector-v1",
+  }),
+  Object.freeze({
+    id: "efibootmgr-verbose",
+    category: "platform",
+    command: "efibootmgr",
+    args: ["-v"],
+    parser: "efibootmgr-text",
+    purpose:
+      "Read the UEFI boot entries on a UEFI host where efivarfs gives none.",
+    phase: "collector-v1",
+    sensitiveFields: ["MAC", "Uri"],
+  }),
+  Object.freeze({
     id: "boltctl-domains",
     category: "bus",
     command: "boltctl",

@@ -1,0 +1,237 @@
+{
+  "HostSecurityAttributes": [
+    {
+      "AppstreamId": "org.fwupd.hsi.Fwupd.Plugins",
+      "HsiResult": "not-tainted",
+      "HsiResultSuccess": "not-tainted",
+      "Name": "fwupd plugins",
+      "Plugin": "core",
+      "Flags": [
+        "success",
+        "runtime-issue"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Kernel.Lockdown",
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "Linux kernel lockdown",
+      "Plugin": "linux_lockdown",
+      "Flags": [
+        "success",
+        "runtime-issue"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Kernel.Swap",
+      "HsiResult": "encrypted",
+      "HsiResultSuccess": "encrypted",
+      "Name": "Linux swap",
+      "Plugin": "linux_swap",
+      "Flags": [
+        "success",
+        "runtime-issue"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Kernel.Tainted",
+      "HsiResult": "not-tainted",
+      "HsiResultSuccess": "not-tainted",
+      "Name": "Linux kernel",
+      "Plugin": "linux_tainted",
+      "Flags": [
+        "success",
+        "runtime-issue"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Uefi.SecureBoot",
+      "HsiLevel": 1,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "UEFI secure boot",
+      "Plugin": "uefi_capsule",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Uefi.Pk",
+      "HsiLevel": 1,
+      "HsiResult": "valid",
+      "HsiResultSuccess": "valid",
+      "Name": "UEFI platform key",
+      "Plugin": "uefi_pk",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Mei.ManufacturingMode",
+      "HsiLevel": 1,
+      "HsiResult": "locked",
+      "HsiResultSuccess": "locked",
+      "Name": "MEI manufacturing mode",
+      "Plugin": "intel_me",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Mei.OverrideStrap",
+      "HsiLevel": 1,
+      "HsiResult": "locked",
+      "HsiResultSuccess": "locked",
+      "Name": "MEI override",
+      "Plugin": "intel_me",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Mei.Version",
+      "HsiLevel": 1,
+      "HsiResult": "valid",
+      "HsiResultSuccess": "valid",
+      "Name": "MEI version",
+      "Plugin": "intel_me",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Spi.Bioswe",
+      "HsiLevel": 1,
+      "HsiResult": "not-enabled",
+      "HsiResultSuccess": "not-enabled",
+      "Name": "SPI write",
+      "Plugin": "intel_spi",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Spi.Ble",
+      "HsiLevel": 1,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "SPI lock",
+      "Plugin": "intel_spi",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Spi.SmmBwp",
+      "HsiLevel": 1,
+      "HsiResult": "locked",
+      "HsiResultSuccess": "locked",
+      "Name": "SPI BIOS region",
+      "Plugin": "intel_spi",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Tpm.Version20",
+      "HsiLevel": 1,
+      "HsiResult": "found",
+      "HsiResultSuccess": "found",
+      "Name": "TPM v2.0",
+      "Plugin": "tpm",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.IntelBootguard.Enabled",
+      "HsiLevel": 2,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "Intel BootGuard",
+      "Plugin": "intel_me",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.IntelBootguard.Verified",
+      "HsiLevel": 2,
+      "HsiResult": "valid",
+      "HsiResultSuccess": "valid",
+      "Name": "Intel BootGuard verified boot",
+      "Plugin": "intel_me",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.IntelBootguard.Acm",
+      "HsiLevel": 2,
+      "HsiResult": "valid",
+      "HsiResultSuccess": "valid",
+      "Name": "Intel BootGuard ACM protected",
+      "Plugin": "intel_me",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.IntelBootguard.Policy",
+      "HsiLevel": 3,
+      "HsiResult": "not-valid",
+      "HsiResultSuccess": "valid",
+      "Name": "Intel BootGuard error policy",
+      "Plugin": "intel_me"
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Iommu",
+      "HsiLevel": 2,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "IOMMU",
+      "Plugin": "iommu",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.Tpm.ReconstructionPcr0",
+      "HsiLevel": 2,
+      "HsiResult": "valid",
+      "HsiResultSuccess": "valid",
+      "Name": "TPM PCR0 reconstruction",
+      "Plugin": "tpm",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.PrebootDma",
+      "HsiLevel": 3,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "enabled",
+      "Name": "Pre-boot DMA protection",
+      "Plugin": "acpi_dmar",
+      "Flags": [
+        "success"
+      ]
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.SuspendToRam",
+      "HsiLevel": 3,
+      "HsiResult": "enabled",
+      "HsiResultSuccess": "not-enabled",
+      "Name": "Suspend-to-ram",
+      "Plugin": "linux_sleep"
+    },
+    {
+      "AppstreamId": "org.fwupd.hsi.EncryptedRam",
+      "HsiLevel": 4,
+      "HsiResult": "not-supported",
+      "HsiResultSuccess": "encrypted",
+      "Name": "Encrypted RAM",
+      "Plugin": "msr"
+    }
+  ]
+}

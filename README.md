@@ -238,6 +238,7 @@ retry, which depends on the result of the first attempt.
 - USB-C peers correlated to their enumerated USB device and power delivery node, and live charging readouts from the UCSI power supply when available
 - `hwmon`, thermal zones, TPM, and NVMe controller enrichment
 - optional command enrichment via `lscpu`, `lsblk`, `ip`, `lsmem`, `hostnamectl`, `lspci`, `lsusb`, `ethtool`, `cpupower`, `drm_info`, `upower`, `fwupdmgr`, `boltctl`, `mmcli`, and `edid-decode`
+- system firmware identity and exposure: UEFI boot entries and whether network boot is present, active or ahead of the current entry, the ESRT firmware class GUID and versions, and the fwupd Host Security ID (HSI) attributes. `efibootmgr -v` runs only on a UEFI host where `/sys/firmware/efi/efivars` gives no boot entries. See [Linux system firmware properties](docs/hardware-properties.md#linux-system-firmware-properties)
 - command diagnostics for missing utilities, partial support, and permission-sensitive enrichments
 
 If you want to improve Linux enrichment coverage by installing the optional host tools, see [`linux-troubleshooting.md`](linux-troubleshooting.md).
@@ -322,7 +323,7 @@ a few documented commands with non-interactive `sudo -n`.
 | Platform | Normal user, local session | Administrator or root | Non-admin over SSH or WinRM |
 | --- | --- | --- | --- |
 | **macOS** (Apple Silicon) | Full inventory; every collector command runs as a normal user | Nothing extra | Not measured; expected same as local |
-| **Linux** | `/proc` and `/sys` baseline plus the optional tools that are installed | `--privileged` runs `dmidecode` and retries `drm_info` with non-interactive `sudo -n` (see [`linux-troubleshooting.md`](linux-troubleshooting.md)) | Not measured; expected same as local |
+| **Linux** | `/proc` and `/sys` baseline plus the optional tools that are installed | `--privileged` runs `dmidecode` and retries `drm_info` with non-interactive `sudo -n` (see [`linux-troubleshooting.md`](linux-troubleshooting.md)). Running as root also reads `/sys/firmware/efi/esrt`, which confirms the firmware versions from fwupd and adds the last attempt version | Not measured; expected same as local |
 | **Windows** | Nearly everything; see the measured matrix in [`windows-troubleshooting.md`](windows-troubleshooting.md#measured-matrix) | `--privileged` adds TPM details, BitLocker status, the firmware-confirmed Secure Boot state and disk reliability counters | Every WMI query is denied; only the baseline (processors and memory) is produced, with one `permission-denied` diagnostic that says why. Granting the account WMI "Remote Enable" on five namespaces restores most of the local inventory (see the troubleshooting page) |
 
 On Windows one more detail depends on state rather than rights: disk bus

@@ -35,6 +35,18 @@ import {
   recordCollectorTrace,
 } from "../../common/trace.js";
 import { LINUX_COMMON_COMMANDS } from "./commands.js";
+import {
+  createEsrtProperties,
+  createHsiProperties,
+  createUefiBootProperties,
+  hsiReportFromError,
+  needsEfibootmgr,
+  parseEfibootmgr,
+  parseFwupdSecurityJson,
+  readEsrtEntries,
+  readUefiBoot,
+  selectSystemFirmware,
+} from "./firmware.js";
 import { createTypecComponents, readTypecPorts } from "./typec.js";
 
 // These paths always describe a Linux target (/sys, /proc), so use POSIX semantics
@@ -1200,6 +1212,9 @@ export function parseHwmonAttributes(input) {
  *     modems?: Array<Record<string, unknown>>,
  *     upower?: { devices: Array<Record<string, unknown>>, daemon: Record<string, unknown>, displayDevice?: Record<string, unknown> },
  *     fwupdDevices?: Array<Record<string, unknown>>,
+ *     uefiBoot?: import("./firmware.js").UefiBoot,
+ *     esrtEntries?: import("./firmware.js").EsrtEntry[],
+ *     hsi?: import("./firmware.js").HsiReport,
  *     edidDecoded?: Array<Record<string, unknown>>
  *   },
  *   includeSensitiveIdentifiers?: boolean,
@@ -1274,6 +1289,32 @@ export function buildLinuxHbom(options) {
   const modems = sources.modems ?? [];
   const upower = sources.upower ?? { devices: [], daemon: {} };
   const fwupdDevices = sources.fwupdDevices ?? [];
+  const systemFirmware = selectSystemFirmware(
+    fwupdDevices,
+    sources.esrtEntries ?? [],
+  );
+  const firmwareSources = {
+    device: systemFirmware.device,
+    properties: [
+      ...createEsrtProperties(systemFirmware.device, systemFirmware.esrt),
+      ...createUefiBootProperties(
+        sources.uefiBoot,
+        [
+          dmiInfo.product_serial,
+          dmiInfo.board_serial,
+          ...[
+            ...blockDevices,
+            ...nvmeControllers,
+            ...mmcDevices,
+            ...usbDevices,
+            ...fwupdDevices,
+          ].map((device) => device.serial),
+        ],
+        options,
+      ),
+      ...createHsiProperties(sources.hsi),
+    ],
+  };
   const timestamp = options.collectedAt ?? new Date().toISOString();
   const identifierPolicy = options.includeSensitiveIdentifiers
     ? "raw-identifiers-enabled"
@@ -1560,6 +1601,7 @@ export function buildLinuxHbom(options) {
       dmidecode,
       hostnamectl,
       lshw,
+      firmwareSources,
       options,
     ),
     ...blockDevices.filter(isPhysicalStorageDevice).map((device) => {
@@ -1783,7 +1825,11 @@ export function buildLinuxHbom(options) {
     ...createThunderboltComponents(boltctlDomains, boltctlDevices, options),
     ...typec.components,
     ...createModemComponents(modems, options),
-    ...createFirmwareManagedComponents(fwupdDevices, options),
+    // The system firmware device is part of the firmware component.
+    ...createFirmwareManagedComponents(
+      fwupdDevices.filter((device) => device !== systemFirmware.device),
+      options,
+    ),
     ...createLshwCommunicationComponents(lshwNodes),
   ]);
 
@@ -2035,6 +2081,32 @@ export async function collectLinuxHardware(options) {
     );
     await attemptCollection(
       async () => {
+        const spec = getRequiredLinuxCommand("fwupdmgr-security-json");
+        sources.hsi = parseFwupdSecurityJson(await runCommand(spec, options));
+        executedCommands.push(toEvidenceCommand(spec));
+      },
+      allowPartial,
+      (error) => {
+        sources.hsi = hsiReportFromError(error);
+        recordCommandError(error);
+      },
+    );
+    if (needsEfibootmgr(sources.uefiBoot)) {
+      await attemptCollection(
+        async () => {
+          const spec = getRequiredLinuxCommand("efibootmgr-verbose");
+          const parsed = parseEfibootmgr(await runCommand(spec, options));
+          executedCommands.push(toEvidenceCommand(spec));
+          if (parsed.entries.length) {
+            sources.uefiBoot = parsed;
+          }
+        },
+        allowPartial,
+        recordCommandError,
+      );
+    }
+    await attemptCollection(
+      async () => {
         sources.boltctlDomains = parseBoltctlText(
           await runCommand(getRequiredLinuxCommand("boltctl-domains"), options),
         );
@@ -2251,6 +2323,8 @@ function collectLinuxFileSources(observedFiles) {
     pciSysfsDevices: readPciSysfsDevices(observedFiles),
     usbSysfsDevices: readUsbSysfsDevices(observedFiles),
     drmDevices: readDrmDevices(observedFiles),
+    uefiBoot: readUefiBoot(EFI_ROOT, observedFiles),
+    esrtEntries: readEsrtEntries(EFI_ROOT, observedFiles),
     typecPorts: readTypecPorts({
       base: TYPEC_BASE,
       powerSupplyBase: POWER_SUPPLY_BASE,
@@ -2273,6 +2347,9 @@ const TYPEC_BASE = process.env.CDX_HBOM_TYPEC_ROOT ?? "/sys/class/typec";
 // be pointed at a captured tree during testing.
 const POWER_SUPPLY_BASE =
   process.env.CDX_HBOM_POWER_SUPPLY_ROOT ?? "/sys/class/power_supply";
+
+// UEFI variables and the ESRT. The override mirrors the Type-C one.
+const EFI_ROOT = process.env.CDX_HBOM_EFI_ROOT ?? "/sys/firmware/efi";
 
 function readDmiInfo(observedFiles) {
   const basePath = ["/sys/devices/virtual/dmi/id", "/sys/class/dmi/id"].find(
@@ -3721,8 +3798,16 @@ function collectFirmwareAndBoardComponents(
   dmidecode,
   hostnamectl,
   lshw,
+  firmwareSources,
   options,
 ) {
+  const capsule = firmwareSources.device;
+  const firmwareVendor =
+    normalizeIdentityString(dmiInfo.bios_vendor) ??
+    normalizeIdentityString(dmidecode.bios.Vendor) ??
+    manufacturerFromHost(hostnamectl, dmiInfo) ??
+    normalizeIdentityString(getStringValue(capsule?.vendor));
+
   return compact([
     hasBoardData(dmiInfo, deviceTree, dmidecode, lshw)
       ? createHardwareComponent("board", {
@@ -3799,24 +3884,23 @@ function collectFirmwareAndBoardComponents(
           ]),
         })
       : undefined,
-    hasFirmwareData(dmiInfo, dmidecode, hostnamectl)
+    hasFirmwareData(dmiInfo, dmidecode, hostnamectl) ||
+    capsule ||
+    firmwareSources.properties.length
       ? createComponent({
           type: "firmware",
           name:
             normalizeIdentityString(hostnamectl.FirmwareVersion) ??
             normalizeIdentityString(dmiInfo.bios_vendor) ??
             normalizeIdentityString(dmidecode.bios.Vendor) ??
+            normalizeIdentityString(getStringValue(capsule?.name)) ??
             "Firmware",
           version:
             normalizeIdentityString(hostnamectl.FirmwareVersion) ??
             normalizeIdentityString(dmiInfo.bios_version) ??
-            normalizeIdentityString(dmidecode.bios.Version),
-          manufacturer: {
-            name:
-              normalizeIdentityString(dmiInfo.bios_vendor) ??
-              normalizeIdentityString(dmidecode.bios.Vendor) ??
-              manufacturerFromHost(hostnamectl, dmiInfo),
-          },
+            normalizeIdentityString(dmidecode.bios.Version) ??
+            normalizeIdentityString(getStringValue(capsule?.version)),
+          manufacturer: firmwareVendor ? { name: firmwareVendor } : undefined,
           properties: compact([
             createProperty("cdx:hbom:hardwareClass", "firmware"),
             createProperty(
@@ -3829,6 +3913,8 @@ function collectFirmwareAndBoardComponents(
               "cdx:hbom:biosRevision",
               dmidecode.bios["BIOS Revision"],
             ),
+            ...(capsule ? createFwupdDeviceProperties(capsule, options) : []),
+            ...firmwareSources.properties,
           ]),
         })
       : undefined,
@@ -4722,24 +4808,28 @@ function createFirmwareManagedComponents(devices, options = {}) {
         ? { name: getStringValue(device.vendor) }
         : undefined,
       description: getStringValue(device.summary),
-      properties: compact([
-        createProperty("cdx:hbom:plugin", getStringValue(device.plugin)),
-        createProperty("cdx:hbom:protocol", getStringValue(device.protocol)),
-        createProperty("cdx:hbom:flags", formatList(device.flags)),
-        createProperty("cdx:hbom:guids", formatList(device.guid)),
-        createProperty(
-          "cdx:hbom:instanceIds",
-          redactIdentifier(formatList(device.instanceIds), options),
-        ),
-        createProperty(
-          "cdx:hbom:deviceSerial",
-          redactIdentifier(getStringValue(device.serial), options),
-        ),
-        createProperty("cdx:hbom:vendorId", getStringValue(device.vendorId)),
-        createProperty("cdx:hbom:createdEpoch", getNumberValue(device.created)),
-      ]),
+      properties: createFwupdDeviceProperties(device, options),
     }),
   );
+}
+
+function createFwupdDeviceProperties(device, options = {}) {
+  return compact([
+    createProperty("cdx:hbom:plugin", getStringValue(device.plugin)),
+    createProperty("cdx:hbom:protocol", getStringValue(device.protocol)),
+    createProperty("cdx:hbom:flags", formatList(device.flags)),
+    createProperty("cdx:hbom:guids", formatList(device.guid)),
+    createProperty(
+      "cdx:hbom:instanceIds",
+      redactIdentifier(formatList(device.instanceIds), options),
+    ),
+    createProperty(
+      "cdx:hbom:deviceSerial",
+      redactIdentifier(getStringValue(device.serial), options),
+    ),
+    createProperty("cdx:hbom:vendorId", getStringValue(device.vendorId)),
+    createProperty("cdx:hbom:createdEpoch", getNumberValue(device.created)),
+  ]);
 }
 
 export function isValidLinuxInterfaceName(value) {
