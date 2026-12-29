@@ -1,0 +1,9 @@
+BootCurrent: 0003
+Timeout: 1 seconds
+BootOrder: 0001,0003,0002,0004
+Boot0001* UEFI: PXE IPv4 Example Controller 02005E100001	PciRoot(0x0)/Pci(0x2,0x1)/Pci(0x0,0x0)/MAC(02005e100001,0)/IPv4(0.0.0.0,0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0)0000424f
+      dp: 02 01 0c 00 d0 41 03 0a 00 00 00 00 / 7f ff 04 00
+    data: 00 00 42 4f
+Boot0002  UEFI: PXE IPv6 Example Controller	PciRoot(0x0)/Pci(0x2,0x1)/Pci(0x0,0x0)/MAC(02005e100001,0)/IPv6([::],0,Static,[::],[::],64)0000424f
+Boot0003* Ubuntu	HD(1,GPT,00000000-0000-4000-8000-000000000001,0x800,0x219800)/File(\EFI\ubuntu\shimx64.efi)
+Boot0004  Windows Boot Manager	VenHw(99e275e7-75a0-4b37-a2e6-c5385e6c00cb)57494e444f5753000100000088000000

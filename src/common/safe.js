@@ -1,10 +1,13 @@
 import { spawnSync } from "node:child_process";
 import {
+  closeSync,
   existsSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
   readlinkSync,
+  readSync,
 } from "node:fs";
 import { basename, resolve, win32 } from "node:path";
 import process from "node:process";
@@ -28,6 +31,7 @@ import { recordCollectorTrace } from "./trace.js";
 /**
  * @typedef {{
  *   encoding?: string | null,
+ *   maxBytes?: number,
  *   suppressErrors?: boolean,
  *   trace?: CollectorTrace,
  * }} SafeReadFileOptions
@@ -157,7 +161,9 @@ export function safeMkdirSync(filePath, options = {}) {
  * Safely read a text or binary file.
  *
  * Ordinary filesystem errors are suppressed unless `suppressErrors` is set to
- * `false`.
+ * `false`. With `maxBytes`, which needs `encoding: null`, the read stops after
+ * that many bytes. A caller that must tell a long file from one that just fits
+ * passes one byte more than its limit.
  *
  * @param {string} filePath File path.
  * @param {SafeReadFileOptions} [options={}] Read options.
@@ -167,7 +173,9 @@ export function safeReadFileSync(filePath, options = {}) {
   try {
     const value =
       options.encoding === null
-        ? readFileSync(filePath)
+        ? options.maxBytes === undefined
+          ? readFileSync(filePath)
+          : readFilePrefix(filePath, options.maxBytes)
         : readFileSync(filePath, options.encoding ?? "utf8");
     recordCollectorTrace(options.trace, {
       bytes: getReadByteSize(value, options.encoding ?? "utf8"),
@@ -191,6 +199,37 @@ export function safeReadFileSync(filePath, options = {}) {
       throw error;
     }
     return undefined;
+  }
+}
+
+/**
+ * Read at most `maxBytes` from the start of a file.
+ *
+ * @param {string} filePath File path.
+ * @param {number} maxBytes Upper bound for the result.
+ * @returns {Buffer} File prefix.
+ */
+function readFilePrefix(filePath, maxBytes) {
+  const descriptor = openSync(filePath, "r");
+  try {
+    const buffer = Buffer.alloc(maxBytes);
+    let length = 0;
+    while (length < maxBytes) {
+      const count = readSync(
+        descriptor,
+        buffer,
+        length,
+        maxBytes - length,
+        null,
+      );
+      if (count === 0) {
+        break;
+      }
+      length += count;
+    }
+    return buffer.subarray(0, length);
+  } finally {
+    closeSync(descriptor);
   }
 }
 

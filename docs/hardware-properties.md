@@ -474,13 +474,89 @@ lower-cased `D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY` name (`hd15`, `hdmi`,
 | `cdx:hbom:instanceIds`  | fwupd instance identifiers, redacted by default |
 | `cdx:hbom:createdEpoch` | Creation/registration epoch reported by fwupd   |
 | `cdx:hbom:embeddedControllerVersion` | Windows: embedded controller version (`Win32_BIOS.EmbeddedController*Version`), omitted at 255.255 |
-| `cdx:hbom:lastAttemptStatus` | Windows: result of the last UEFI capsule update of an ESRT firmware resource, from `HKLM\SYSTEM\CurrentControlSet\Control\FirmwareResources\{GUID}\LastAttemptStatus` (`success`, `unsuccessful`, `insufficient-resources`, `incorrect-version`, `invalid-image-format`, `authentication-error`, `power-event-ac-not-connected`, `power-event-insufficient-battery`; unknown NTSTATUS values as hex) |
-| `cdx:hbom:lastAttemptVersion` | Windows: firmware version of that last update attempt (`LastAttemptVersion`) |
+| `cdx:hbom:lastAttemptStatus` | On Linux see [below](#linux-system-firmware-properties). Windows: result of the last UEFI capsule update of an ESRT firmware resource, from `HKLM\SYSTEM\CurrentControlSet\Control\FirmwareResources\{GUID}\LastAttemptStatus` (`success`, `unsuccessful`, `insufficient-resources`, `incorrect-version`, `invalid-image-format`, `authentication-error`, `power-event-ac-not-connected`, `power-event-insufficient-battery`; unknown NTSTATUS values as hex) |
+| `cdx:hbom:lastAttemptVersion` | On Linux see [below](#linux-system-firmware-properties). Windows: firmware version of that last update attempt (`LastAttemptVersion`) |
 
 Windows `firmware-device` components are the PnP Firmware-class devices
 (`UEFI\RES_{GUID}`): `guids` is the ESRT resource GUID and `firmwareVersion`
 the `REV_` token of the versioned hardware ID, emitted as the raw string
 because no document states its radix.
+
+### Linux system firmware properties
+
+These properties are on the component with `type: "firmware"`, so that one
+component answers which firmware build a host runs and how it boots. The
+component also exists on hosts without DMI data, where it is called
+`Firmware` or takes the name fwupd gives it.
+
+#### Firmware identity
+
+An ESRT (EFI System Resource Table) entry identifies a firmware build by its
+class GUID and a 32-bit version. OEM advisories and the LVFS use the same pair.
+fwupd is the primary source, and `/sys/firmware/efi/esrt/entries`, which only
+root can read, is the second one.
+
+| Property | Meaning |
+| --- | --- |
+| `cdx:hbom:esrtGuid` | ESRT firmware class GUID, in lower case without braces, for example `52bbf6bf-735d-4281-83ed-9f6848060100` |
+| `cdx:hbom:esrtVersion` | Current firmware version as an unsigned decimal string, for example `29`. Left out when fwupd gives only a formatted version |
+| `cdx:hbom:esrtLowestSupportedVersion` | Lowest version the firmware accepts, in the same form. An older build cannot be installed |
+| `cdx:hbom:lastAttemptStatus` | Result of the last update attempt: `success`, `unsuccessful`, `insufficient-resources`, `incorrect-version`, `invalid-image-format`, `authentication-error`, `power-event-ac-not-connected`, `power-event-insufficient-battery`, `unsatisfied-dependencies`, or another status as hex. With fwupd alone a failure is `failed` or `failed-transient`. Firmware that was never updated also reports `success` |
+| `cdx:hbom:lastAttemptVersion` | Version of that attempt as a decimal string, from the ESRT only |
+| `cdx:hbom:esrtGuidSource`, `esrtVersionSource`, `esrtLowestSupportedVersionSource`, `lastAttemptStatusSource`, `lastAttemptVersionSource` (all with the `cdx:hbom:` prefix) | Where the value came from: `fwupd`, `esrt`, or `fwupd, esrt` when both agree |
+| `cdx:hbom:esrtMismatch` | One per value on which the sources differ, as JSON: `{"property":"esrtVersion","fwupd":"29","esrt":"30"}`. The property itself then holds the fwupd value |
+| `cdx:hbom:esrtFormattedVersion` | fwupd's formatted version, such as `0.1.2`, when it is not the decimal one |
+
+The fwupd `uefi_capsule` device for the system firmware is merged into this
+component, which carries its `plugin`, `flags`, `guids` and the other
+properties listed above. It is not a second piece of hardware but another
+record of the same firmware, and a consumer that looks up a GUID and version
+does not have to follow a dependency to find the SMBIOS version. Every other
+fwupd device, including `uefi_capsule` devices for docks or management
+engines, keeps its own `firmware-device` component.
+
+#### UEFI boot entries
+
+The entries come from the `Boot####`, `BootOrder` and `BootCurrent` variables
+under `/sys/firmware/efi/efivars`, which need no root on common distributions.
+
+| Property | Meaning |
+| --- | --- |
+| `cdx:hbom:uefiBootStatus` | `available`, `partial` when some of the data is missing, or `unavailable` |
+| `cdx:hbom:uefiBootStatusReason` | Comma-separated reasons when the status is not `available`: `no-uefi`, `efivars-unavailable`, `unreadable-variable`, `malformed-variable`, `entry-limit` (more than 256 entries), `no-boot-order`, `no-boot-current` |
+| `cdx:hbom:uefiBootSource` | `efivars` or `efibootmgr` |
+| `cdx:hbom:networkBootPresent` | `true` when any entry boots from the network |
+| `cdx:hbom:networkBootActive` | `true` when such an entry is active |
+| `cdx:hbom:networkBootBeforeCurrent` | `true` when an active network entry comes before the `BootCurrent` entry in `BootOrder`, so the firmware tries it on every boot. Left out when the current entry is not in `BootOrder` |
+| `cdx:hbom:networkBootCurrent` | `true` when the running system was itself booted from a network entry |
+| `cdx:hbom:networkBootIpVersions` | IP versions of all network entries: `IPv4`, `IPv6` or `IPv4, IPv6`. Left out when there are none |
+| `cdx:hbom:bootCurrent` | Number of the entry that was booted, such as `0003` |
+| `cdx:hbom:bootOrder` | Comma-separated entry numbers in boot order |
+| `cdx:hbom:bootEntryCount` | Number of `bootEntry` properties |
+| `cdx:hbom:bootEntry` | One per entry, as JSON with `number`, `description`, `active`, `order` (position in `BootOrder` from 1, absent when not listed), `class`, `ipVersions` and `macAddress` (redacted by default) |
+
+The first three `networkBoot` properties are `false` only when every entry was
+read. When one could not be read or parsed, they are left out unless another
+entry already makes them `true`. A disk-only result is a strong sign but no
+proof, because some firmware hides network entries until its network stack is
+switched on.
+
+The `class` is `network-http` for a path with a `Uri` node, `network-pxe` for
+one with a `MAC` node, `disk` for a partition, a storage device or a file,
+`vendor` for a vendor-defined path and `other` for the rest, which includes
+iSCSI. Some firmware uses a vendor-defined path for network boot, and such an
+entry is `vendor`. A `Uri` node can contain credentials, so the URI is never
+recorded, not even with `--sensitive`.
+
+#### Host Security ID
+
+| Property | Meaning |
+| --- | --- |
+| `cdx:hbom:hsiStatus` | `available` or `unavailable`. Left out when commands are disabled |
+| `cdx:hbom:hsiStatusReason` | `fwupd-missing`, `fwupd-unsupported` (too old, or built without HSI) or `fwupd-failed` |
+| `cdx:hbom:hsiId` | Overall HSI string, for example `HSI:2!`. `fwupdmgr security --json` leaves it out, so it is worked out from the attributes by fwupd's own rules. `!` marks a failed runtime check |
+| `cdx:hbom:hsiFailedAttributes` | Comma-separated IDs of the attributes that did not succeed, without obsoleted ones |
+| `cdx:hbom:hsiAttribute` | One per attribute, as JSON with fwupd's `id`, `result`, `success`, `level` (absent for runtime checks) and `obsoleted` when true: `{"id":"org.fwupd.hsi.Uefi.SecureBoot","result":"enabled","success":true,"level":1}` |
 
 ## PCI properties
 
@@ -601,6 +677,7 @@ These properties may contain unique identifiers and remain redacted by default w
 - `cdx:hbom:assetTag`
 - `cdx:hbom:batteryId`
 - `cdx:hbom:batterySerialNumber`
+- `cdx:hbom:bootEntry` (only `macAddress`, and MAC addresses, long hex numbers and known serial numbers inside `description`)
 - `cdx:hbom:cameraUniqueId`
 - `cdx:hbom:containerUuid`
 - `cdx:hbom:deviceSerial`

@@ -119,6 +119,22 @@ list as well as `dmidecode` and `drm_info`. A diagnostic that reads
 `Command blocked by allowlist` names the entry to add. See
 [Command allowlist](README.md#command-allowlist).
 
+## Firmware data that is reported as unavailable
+
+The `firmware` component says why its firmware data is missing instead of
+leaving it out.
+
+`cdx:hbom:uefiBootStatusReason` is `no-uefi` when `/sys/firmware/efi` does not
+exist, as after a legacy BIOS boot, on device tree boards and in containers.
+`efivars-unavailable` means that efivarfs is not mounted or is empty. In that
+case, and when none of the boot entries can be read, `efibootmgr -v` is tried,
+so installing the `efibootmgr` package can help.
+
+`cdx:hbom:hsiStatusReason` is `fwupd-missing` when `fwupdmgr` is not installed,
+`fwupd-unsupported` when the release is too old for `fwupdmgr security --json`
+or was built without HSI support, and `fwupd-failed` for any other failure,
+which the command diagnostic explains.
+
 ## When you want a quieter run without extra packages
 
 If you do not want command-based enrichment at all, disable it:

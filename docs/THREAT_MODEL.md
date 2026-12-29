@@ -25,7 +25,7 @@ Current supported live-collection targets:
 Collection sources are intentionally local:
 
 - **Linux baseline**: fixed reads from `/proc`, `/sys`, `/etc`, and device-tree paths
-- **Linux optional enrichment**: `lscpu`, `lsblk`, `ip`, `lsmem`, `hostnamectl`, `lshw`, `lspci`, `lsusb`, `ethtool`, `cpupower`, `drm_info`, `upower`, `fwupdmgr`, `boltctl`, `mmcli`, `edid-decode`, and optionally `dmidecode`
+- **Linux optional enrichment**: `lscpu`, `lsblk`, `ip`, `lsmem`, `hostnamectl`, `lshw`, `lspci`, `lsusb`, `ethtool`, `cpupower`, `drm_info`, `upower`, `fwupdmgr`, `efibootmgr`, `boltctl`, `mmcli`, `edid-decode`, and optionally `dmidecode`
 - **Darwin baseline**: `system_profiler`, `sysctl`, `networksetup`, `pmset`, and per-interface `ifconfig`
 - **Darwin optional enrichment**: `diskutil`, `diskutil apfs list -plist`, and `ioreg`
 - **Windows baseline**: the Node `os` module
@@ -191,6 +191,9 @@ Trust boundary 4: published package / CI/CD pipeline ←→ registries and relea
 - Linux collection combines baseline file reads with optional command enrichment rather than trusting only one source
 - Darwin collection cross-checks `system_profiler`, `sysctl`, `networksetup`, `ifconfig`, and optional plist sources
 - `buildHardwareFromSources()` allows offline reconstruction from trusted captured data when live execution is undesirable
+- UEFI boot variables can be written by anyone with root on the host and by the firmware itself, so the parser limits each variable to 64 KiB, the number of entries to 256, the nodes of a device path to 128 and descriptions to 128 characters, checks every length against the buffer, and removes control and format characters
+- a `Uri` device path node may hold credentials: its content is never read, and a URI inside a boot entry description is replaced with `redacted-uri`, even with `--sensitive`
+- `fwupdmgr security` runs with `--no-unreported-check`, so that a release without JSON support cannot upload a report
 
 **Residual risk:** High on compromised hosts. `cdx-hbom` cannot establish trust in the host it is inventorying. It can only report what the local system presents.
 
