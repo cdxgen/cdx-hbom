@@ -1,0 +1,49 @@
+README.md
+  s_bd6432572bb3c2::t_bc8d948b24700c 241,326
+docs/THREAT_MODEL.md
+  s_bd6432572bb3c2::t_4b9c7ad23128ef 28,194-196
+docs/hardware-properties.md
+  s_bd6432572bb3c2::t_5bfcd54432cce5 477-478,485-560,680
+linux-troubleshooting.md
+  s_bd6432572bb3c2::t_a014fd48715313 122-137
+src/common/command.js
+  s_bd6432572bb3c2::t_85fe59d09a79b0 393
+src/common/safe.js
+  s_bd6432572bb3c2::t_5aac9f00f7f0df 3,6,10,34,164-166,176-178,205-235
+src/linux/common/commands.js
+  s_bd6432572bb3c2::t_dc78ef23534b4b 165-187
+src/linux/common/firmware.js
+  s_bd6432572bb3c2::t_98acbb67c2948a 1-1009
+src/linux/common/index.js
+  s_bd6432572bb3c2::t_b62ac29b52841e 38-49,1215-1217,1292-1317,1604,1828-1832,2082-2107,2326-2327,2351-2353,3801,3804-3810,3887-3889,3896,3901-3903,3916-3917,4811,4816-4834
+test/commands.test.js
+  s_bd6432572bb3c2::t_e074107d45c14b 61-62
+test/firmware-fallback.test.js
+  s_bd6432572bb3c2::t_dcf9661f9ea625 1-101
+test/firmware.test.js
+  s_bd6432572bb3c2::t_a041dfa894332f 1-633
+test/fixtures/linux/amd64/efibootmgr-pxe.txt
+  s_bd6432572bb3c2::t_e76548cd1bc915 1-9
+test/fixtures/linux/amd64/fwupd-devices-capsule.json
+  s_bd6432572bb3c2::t_59f41d31c44c88 1-50
+test/fixtures/linux/amd64/fwupd-security-amd.json
+  s_bd6432572bb3c2::t_5ab0b4f1c3bd38 1-345
+test/fixtures/linux/amd64/fwupd-security-intel.json
+  s_bd6432572bb3c2::t_0d9f351635c058 1-237
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "53e88b8ed04a9672818f324fc4efba1a745c11e9",
+  "prompts": {},
+  "sessions": {
+    "s_bd6432572bb3c2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6b30c471-0558-43b2-a7f6-5da06e1a2b5e",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Team AppThreat <cloud@appthreat.com>"
+    }
+  }
+}
